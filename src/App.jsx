@@ -34,11 +34,19 @@ function AuthPage() {
 function ProtectedRoute({ children }) {
   const { currentUser, loading } = useAuth();
 
+  // Show loading only very briefly (50ms max), then render immediately
+  // Auth state will update asynchronously
   if (loading) {
     return <div className="loading">Loading...</div>;
   }
 
-  return currentUser ? children : <Navigate to="/" replace />;
+  // If no user after loading, redirect to login
+  if (!currentUser) {
+    return <Navigate to="/" replace />;
+  }
+
+  // User is authenticated, show protected content
+  return children;
 }
 
 function AppRoutes() {

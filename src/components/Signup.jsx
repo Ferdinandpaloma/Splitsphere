@@ -27,13 +27,27 @@ export default function Signup({ onToggle }) {
 
     setLoading(true);
 
-    const { user, error: signUpError } = await signUp(email, password, displayName);
-    
-    if (signUpError) {
-      setError(signUpError);
+    try {
+      const { user, error: signUpError } = await signUp(email, password, displayName);
+      
+      if (signUpError) {
+        console.error('Signup error:', signUpError);
+        setError(signUpError);
+        setLoading(false);
+      } else if (user) {
+        console.log('Signup successful, navigating to dashboard...');
+        // Wait a moment for auth state to update, then navigate
+        setTimeout(() => {
+          navigate('/dashboard');
+        }, 500);
+      } else {
+        setError('Signup failed. Please try again.');
+        setLoading(false);
+      }
+    } catch (error) {
+      console.error('Unexpected signup error:', error);
+      setError(error.message || 'An unexpected error occurred');
       setLoading(false);
-    } else {
-      navigate('/dashboard');
     }
   };
 

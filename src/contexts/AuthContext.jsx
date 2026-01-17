@@ -14,21 +14,32 @@ export function useAuth() {
 export function AuthProvider({ children }) {
   const [currentUser, setCurrentUser] = useState(null);
   const [userData, setUserData] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false); // Start as false - render immediately
 
   useEffect(() => {
-    const unsubscribe = onAuthChange(async (user) => {
+    let unsubscribe;
+
+    unsubscribe = onAuthChange((user) => {
       setCurrentUser(user);
+      
       if (user) {
-        const { data } = await getUserData(user.uid);
-        setUserData(data);
+        // Fetch user data in background - don't block rendering
+        getUserData(user.uid).then(({ data }) => {
+          setUserData(data);
+        }).catch((error) => {
+          console.warn('Failed to fetch user data:', error);
+          setUserData(null);
+        });
       } else {
         setUserData(null);
       }
-      setLoading(false);
     });
 
-    return unsubscribe;
+    return () => {
+      if (unsubscribe && typeof unsubscribe === 'function') {
+        unsubscribe();
+      }
+    };
   }, []);
 
   const value = {
@@ -39,7 +50,7 @@ export function AuthProvider({ children }) {
 
   return (
     <AuthContext.Provider value={value}>
-      {!loading && children}
+      {children}
     </AuthContext.Provider>
   );
 }

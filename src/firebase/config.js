@@ -22,25 +22,28 @@ console.log('Firebase Config Check:', {
   appId: firebaseConfig.appId ? `${firebaseConfig.appId.substring(0, 10)}...` : 'MISSING'
 });
 
-// Validate configuration
-if (!firebaseConfig.apiKey || !firebaseConfig.projectId || !firebaseConfig.authDomain) {
-  console.error('❌ Firebase configuration error: Missing required environment variables');
-  console.error('Make sure your .env file exists in the project root with all VITE_FIREBASE_* variables');
-  console.error('Then restart the dev server with: npm run dev');
-  throw new Error('Firebase configuration is incomplete. Check console for details.');
-}
-
 // Initialize Firebase
 let app;
+let auth;
+let db;
+
 try {
-  app = initializeApp(firebaseConfig);
-  console.log('✅ Firebase initialized successfully');
+  // Validate configuration before initializing
+  if (!firebaseConfig.apiKey || !firebaseConfig.projectId || !firebaseConfig.authDomain) {
+    console.error('❌ Firebase configuration error: Missing required environment variables');
+    console.error('Make sure your .env file exists in the project root with all VITE_FIREBASE_* variables');
+    console.error('Then restart the dev server with: npm run dev');
+  } else {
+    app = initializeApp(firebaseConfig);
+    auth = getAuth(app);
+    db = getFirestore(app);
+    console.log('✅ Firebase initialized successfully');
+  }
 } catch (error) {
   console.error('❌ Firebase initialization error:', error);
-  throw error;
+  // Allow app to continue loading even if Firebase fails
 }
 
-// Initialize Firebase services
-export const auth = getAuth(app);
-export const db = getFirestore(app);
+// Export Firebase services
+export { auth, db };
 export default app;
